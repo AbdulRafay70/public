@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { Container, Row, Col, Card, Button } from "react-bootstrap";
 import Navbar from "../../components/Navbar";
 import HeroBooking from "../../components/HeroBooking";
+import FlightResults from "../../components/FlightResults";
+import FlightBooking from "../../components/FlightBooking";
 import UmrahPackageCard from "../../components/UmrahPackageCard";
 import UmrahPackageCard1 from "../../components/UmrahPackageCard1";
 import img1 from "../../assets/image2.jpg";
@@ -20,6 +22,12 @@ const Home = () => {
   const [prev, setPrev] = useState(null);
   const [sliding, setSliding] = useState(false);
   const timeoutRef = useRef(null);
+  
+  // Flight search state
+  const [showFlightResults, setShowFlightResults] = useState(false);
+  const [flightSearchParams, setFlightSearchParams] = useState(null);
+  const [showFlightBooking, setShowFlightBooking] = useState(false);
+  const [selectedFlight, setSelectedFlight] = useState(null);
 
   useEffect(() => {
     // Single interval that advances slides. Use functional updates to avoid
@@ -45,31 +53,76 @@ const Home = () => {
     };
   }, [images.length]);
 
+  const handleFlightSearch = (searchData) => {
+    setFlightSearchParams(searchData);
+    setShowFlightResults(true);
+    setShowFlightBooking(false);
+  };
+
+  const handleBackToSearch = () => {
+    setShowFlightResults(false);
+    setShowFlightBooking(false);
+    setFlightSearchParams(null);
+    setSelectedFlight(null);
+  };
+
+  const handleFlightSelect = (flight) => {
+    setSelectedFlight(flight);
+    setShowFlightBooking(true);
+    setShowFlightResults(false);
+  };
+
+  const handleBackToFlights = () => {
+    setShowFlightBooking(false);
+    setShowFlightResults(true);
+    setSelectedFlight(null);
+  };
+
   return (
     <div>
       <Navbar />
-      <HeroBooking />
+      
+      {showFlightBooking ? (
+        <FlightBooking 
+          flightData={selectedFlight}
+          searchParams={flightSearchParams}
+          onBack={handleBackToFlights}
+        />
+      ) : !showFlightResults ? (
+        <>
+          <HeroBooking onFlightSearch={handleFlightSearch} />
 
-      <Container fluid className="px-5">
-        {/* Package */}
-        <Row>
-          <Col>
-            <Package />
-          </Col>
-        </Row>
+          <Container fluid className="px-5">
+            {/* Package */}
+            <Row>
+              <Col>
+                <Package />
+              </Col>
+            </Row>
 
-        {/* Choose us */}
-        <WhyChooseUs />
-        {/* Reviews */}
-        <ClientReviews />
-        {/* contact */}
-        <ContactSection />
-        {/* new */}
-        <NewsletterSection />
-      </Container>
+            {/* Choose us */}
+            <WhyChooseUs />
+            {/* Reviews */}
+            <ClientReviews />
+            {/* contact */}
+            <ContactSection />
+            {/* new */}
+            <NewsletterSection />
+          </Container>
 
-      {/* footer (rendered outside the padded container so it spans full width) */}
-      <Footer />
+          {/* footer (rendered outside the padded container so it spans full width) */}
+          <Footer />
+        </>
+      ) : (
+        <>
+          <FlightResults 
+            searchParams={flightSearchParams} 
+            onBack={handleBackToSearch}
+            onFlightSelect={handleFlightSelect}
+          />
+          <Footer />
+        </>
+      )}
     </div>
   );
 };

@@ -11,7 +11,7 @@
 
     const token = import.meta.env.VITE_DEV_STAFF_TOKEN;
     const refresh = import.meta.env.VITE_DEV_REFRESH_TOKEN;
-    const apiBase = import.meta.env.VITE_API_BASE || 'https://b2bapi.saer.pk//api';
+    const apiBase = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:8000//api';
 
     if (token) {
       localStorage.setItem('accessToken', token.startsWith('Bearer ') ? token : `Bearer ${token}`);

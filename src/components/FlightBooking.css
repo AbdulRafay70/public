@@ -1,0 +1,139 @@
+.flight-booking-wrapper {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+}
+
+.booking-header {
+  padding: 1rem 0;
+}
+
+.booking-header h2 {
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.booking-header .btn-link {
+  color: #0066cc;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.booking-header .btn-link:hover {
+  color: #004499;
+  transform: translateX(-5px);
+}
+
+/* Passenger Cards */
+.flight-booking-wrapper .card {
+  border: none;
+  border-radius: 12px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.flight-booking-wrapper .card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1) !important;
+}
+
+.flight-booking-wrapper .card-header {
+  border-radius: 12px 12px 0 0 !important;
+  padding: 1rem 1.5rem;
+  border: none;
+}
+
+.flight-booking-wrapper .card-body {
+  padding: 1.5rem;
+}
+
+/* Form Elements */
+.flight-booking-wrapper .form-label {
+  font-weight: 500;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+}
+
+.flight-booking-wrapper .form-control,
+.flight-booking-wrapper .form-select {
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+  padding: 0.75rem;
+  transition: all 0.3s ease;
+}
+
+.flight-booking-wrapper .form-control:focus,
+.flight-booking-wrapper .form-select:focus {
+  border-color: #0066cc;
+  box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.1);
+}
+
+.flight-booking-wrapper .form-text {
+  font-size: 0.85rem;
+}
+
+/* Buttons */
+.flight-booking-wrapper .btn-primary {
+  background: linear-gradient(135deg, #0066cc 0%, #004499 100%);
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.flight-booking-wrapper .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 102, 204, 0.3);
+}
+
+.flight-booking-wrapper .btn-primary:disabled {
+  opacity: 0.6;
+  transform: none;
+}
+
+/* Summary Sidebar */
+.flight-booking-wrapper .sticky-top {
+  position: -webkit-sticky;
+  position: sticky;
+}
+
+.flight-booking-wrapper .badge {
+  padding: 0.4rem 0.8rem;
+  font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+  .flight-booking-wrapper .sticky-top {
+    position: relative;
+    top: 0 !important;
+    margin-bottom: 2rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .flight-booking-wrapper .card-body {
+    padding: 1rem;
+  }
+  
+  .booking-header h2 {
+    font-size: 1.5rem;
+  }
+}
+
+/* Alert Animations */
+.flight-booking-wrapper .alert {
+  border-radius: 8px;
+  border: none;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

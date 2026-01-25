@@ -197,6 +197,11 @@ const BlogDetail = () => {
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
+  // Linked forms state
+  const [linkedForms, setLinkedForms] = useState([]);
+  const [formData, setFormData] = useState({});
+  const [submittingForm, setSubmittingForm] = useState(false);
+
   const fetchBlog = async () => {
     setLoading(true);
     setError(null);
@@ -215,10 +220,12 @@ const BlogDetail = () => {
           try {
             const detail = await api.get(`/blog/blogs/${item.id}/`);
             setBlog(detail.data);
+            fetchLinkedForms(item.id); // Fetch linked forms
             return;
           } catch (e) {
             // fallback to the list item if retrieve fails
             setBlog(item);
+            fetchLinkedForms(item.id); // Fetch linked forms
             return;
           }
         }
@@ -244,6 +251,45 @@ const BlogDetail = () => {
     fetchBlog();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
+
+  const fetchLinkedForms = async (blogId) => {
+    try {
+      const response = await api.get('/blog/forms/', {
+        params: { linked_blog_id: blogId }
+      });
+      const forms = response.data.results || response.data || [];
+      setLinkedForms(forms.filter(form => form.is_linked_with_blog && form.linked_blog_id === blogId));
+    } catch (error) {
+      console.error('Error fetching linked forms:', error);
+    }
+  };
+
+  const handleFormSubmit = async (e, formId) => {
+    e.preventDefault();
+
+    try {
+      setSubmittingForm(true);
+      await api.post(`/blog/forms/${formId}/submit/`, formData[formId] || {});
+
+      alert('Form submitted successfully! We will contact you soon.');
+      setFormData({ ...formData, [formId]: {} }); // Clear form data
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      alert('Failed to submit form. Please try again.');
+    } finally {
+      setSubmittingForm(false);
+    }
+  };
+
+  const handleFormFieldChange = (formId, fieldLabel, value) => {
+    setFormData({
+      ...formData,
+      [formId]: {
+        ...(formData[formId] || {}),
+        [fieldLabel]: value
+      }
+    });
+  };
 
   const handleLike = async () => {
     try {
@@ -320,6 +366,85 @@ const BlogDetail = () => {
                 <p className="text-muted">{blog.summary || blog.meta?.description || 'No content available.'}</p>
               )}
             </div>
+
+            {/* Linked Forms Section */}
+            {linkedForms.filter(form => form.display_position === 'end_of_blog').map(form => (
+              <Card key={form.id} className="mb-4 shadow-sm">
+                <Card.Header className="bg-primary text-white">
+                  <h4 className="mb-0">{form.name}</h4>
+                  {form.description && <p className="mb-0 mt-2 small">{form.description}</p>}
+                </Card.Header>
+                <Card.Body className="p-4">
+                  <Form onSubmit={(e) => handleFormSubmit(e, form.id)}>
+                    <Row>
+                      {form.schema?.fields?.map((field, idx) => (
+                        <Col
+                          key={idx}
+                          md={field.width === 'half' ? 6 : field.width === 'third' ? 4 : 12}
+                          className="mb-3"
+                        >
+                          <Form.Group>
+                            <Form.Label>
+                              {field.label}
+                              {field.required && <span className="text-danger ms-1">*</span>}
+                            </Form.Label>
+                            {field.type === 'textarea' ? (
+                              <Form.Control
+                                as="textarea"
+                                rows={3}
+                                placeholder={field.placeholder}
+                                required={field.required}
+                                value={formData[form.id]?.[field.label] || ''}
+                                onChange={(e) => handleFormFieldChange(form.id, field.label, e.target.value)}
+                              />
+                            ) : field.type === 'dropdown' ? (
+                              <Form.Select
+                                required={field.required}
+                                value={formData[form.id]?.[field.label] || ''}
+                                onChange={(e) => handleFormFieldChange(form.id, field.label, e.target.value)}
+                              >
+                                <option value="">Select...</option>
+                                {field.options?.map((opt, i) => (
+                                  <option key={i} value={opt}>{opt}</option>
+                                ))}
+                              </Form.Select>
+                            ) : (
+                              <Form.Control
+                                type={field.type}
+                                placeholder={field.placeholder}
+                                required={field.required}
+                                value={formData[form.id]?.[field.label] || ''}
+                                onChange={(e) => handleFormFieldChange(form.id, field.label, e.target.value)}
+                              />
+                            )}
+                          </Form.Group>
+                        </Col>
+                      ))}
+                    </Row>
+
+                    <div className="d-flex gap-2 mt-3">
+                      {form.schema?.buttons?.map((btn, idx) => (
+                        <Button
+                          key={idx}
+                          type={btn.action === 'submit' ? 'submit' : 'button'}
+                          variant={idx === 0 ? 'primary' : 'outline-secondary'}
+                          disabled={submittingForm}
+                          onClick={btn.action === 'redirect' ? () => window.location.href = btn.url : undefined}
+                        >
+                          {submittingForm && btn.action === 'submit' ? 'Submitting...' : btn.label}
+                        </Button>
+                      ))}
+                    </div>
+
+                    {form.schema?.notes?.filter(n => n.position === 'below_submit_button').map((note, idx) => (
+                      <div key={idx} className="alert alert-info mt-3 mb-0">
+                        {note.text}
+                      </div>
+                    ))}
+                  </Form>
+                </Card.Body>
+              </Card>
+            ))}
 
             {/* Comments */}
             <div className="mt-5">

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
+import axios from "axios";
 
 const PartnerSignupModal = ({ isOpen, onClose }) => {
     const [formData, setFormData] = useState({
@@ -10,13 +11,35 @@ const PartnerSignupModal = ({ isOpen, onClose }) => {
     });
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const [submitting, setSubmitting] = useState(false);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setFormData({ ...formData, [name]: value });
+        
+        // Auto-format CNIC with dashes (XXXXX-XXXXXXX-X)
+        if (name === "cnic") {
+            // Remove all non-digit characters
+            const digits = value.replace(/\D/g, '');
+            
+            // Format with dashes
+            let formatted = '';
+            if (digits.length > 0) {
+                formatted = digits.substring(0, 5);
+                if (digits.length > 5) {
+                    formatted += '-' + digits.substring(5, 12);
+                }
+                if (digits.length > 12) {
+                    formatted += '-' + digits.substring(12, 13);
+                }
+            }
+            
+            setFormData({ ...formData, [name]: formatted });
+        } else {
+            setFormData({ ...formData, [name]: value });
+        }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         // Validation
@@ -51,15 +74,39 @@ const PartnerSignupModal = ({ isOpen, onClose }) => {
         }
 
         setError("");
-        setSuccess("Organization signup request submitted successfully!");
-        console.log("Partner signup data:", formData);
+        setSubmitting(true);
 
-        // Clear form after 2 seconds
-        setTimeout(() => {
-            setFormData({ name: "", email: "", phoneNumber: "", cnic: "" });
-            setSuccess("");
-            onClose();
-        }, 2000);
+        try {
+            // Submit to backend API
+            const response = await axios.post("http://127.0.0.1:8000/api/universal/register/", {
+                type: "organization",
+                name: formData.name,
+                email: formData.email,
+                contact_no: formData.phoneNumber,
+                cnic: formData.cnic,
+                status: "pending"
+            });
+
+            console.log("Organization signup response:", response.data);
+            setSuccess("Organization signup request submitted successfully! Our team will review and contact you soon.");
+
+            // Clear form after 3 seconds
+            setTimeout(() => {
+                setFormData({ name: "", email: "", phoneNumber: "", cnic: "" });
+                setSuccess("");
+                onClose();
+            }, 3000);
+
+        } catch (error) {
+            console.error("Error submitting organization signup:", error);
+            const errorMessage = error.response?.data?.message || 
+                               error.response?.data?.error || 
+                               error.response?.data?.detail ||
+                               "Failed to submit application. Please try again.";
+            setError(errorMessage);
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     if (!isOpen) return null;
@@ -297,8 +344,8 @@ const PartnerSignupModal = ({ isOpen, onClose }) => {
                                 </label>
                             </div>
 
-                            <button type="submit" className="partner-submit-btn">
-                                Submit Application
+                            <button type="submit" className="partner-submit-btn" disabled={submitting}>
+                                {submitting ? "Submitting..." : "Submit Application"}
                             </button>
                         </form>
                     </div>

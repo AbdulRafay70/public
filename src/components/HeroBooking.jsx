@@ -5,6 +5,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 
 // Popular airports data
 const AIRPORTS = [
+    // Pakistan
     { code: 'KHI', name: 'Jinnah International Airport', city: 'Karachi', country: 'Pakistan' },
     { code: 'LHE', name: 'Allama Iqbal International Airport', city: 'Lahore', country: 'Pakistan' },
     { code: 'ISB', name: 'Islamabad International Airport', city: 'Islamabad', country: 'Pakistan' },
@@ -13,9 +14,64 @@ const AIRPORTS = [
     { code: 'PEW', name: 'Peshawar International Airport', city: 'Peshawar', country: 'Pakistan' },
     { code: 'UET', name: 'Quetta International Airport', city: 'Quetta', country: 'Pakistan' },
     { code: 'RYK', name: 'Shaikh Zayed International Airport', city: 'Rahim Yar Khan', country: 'Pakistan' },
+    { code: 'BHV', name: 'Bahawalpur Airport', city: 'Bahawalpur', country: 'Pakistan' },
+    { code: 'FSD', name: 'Faisalabad International Airport', city: 'Faisalabad', country: 'Pakistan' },
+    
+    // Saudi Arabia
+    { code: 'JED', name: 'King Abdulaziz International Airport', city: 'Jeddah', country: 'Saudi Arabia' },
+    { code: 'RUH', name: 'King Khalid International Airport', city: 'Riyadh', country: 'Saudi Arabia' },
+    { code: 'MED', name: 'Prince Mohammad Bin Abdulaziz Airport', city: 'Madinah', country: 'Saudi Arabia' },
+    { code: 'DMM', name: 'King Fahd International Airport', city: 'Dammam', country: 'Saudi Arabia' },
+    
+    // UAE
+    { code: 'DXB', name: 'Dubai International Airport', city: 'Dubai', country: 'UAE' },
+    { code: 'AUH', name: 'Abu Dhabi International Airport', city: 'Abu Dhabi', country: 'UAE' },
+    { code: 'SHJ', name: 'Sharjah International Airport', city: 'Sharjah', country: 'UAE' },
+    
+    // Other Middle East
+    { code: 'DOH', name: 'Hamad International Airport', city: 'Doha', country: 'Qatar' },
+    { code: 'KWI', name: 'Kuwait International Airport', city: 'Kuwait', country: 'Kuwait' },
+    { code: 'BAH', name: 'Bahrain International Airport', city: 'Bahrain', country: 'Bahrain' },
+    { code: 'MCT', name: 'Muscat International Airport', city: 'Muscat', country: 'Oman' },
+    
+    // Europe
+    { code: 'LHR', name: 'London Heathrow Airport', city: 'London', country: 'UK' },
+    { code: 'LGW', name: 'London Gatwick Airport', city: 'London', country: 'UK' },
+    { code: 'MAN', name: 'Manchester Airport', city: 'Manchester', country: 'UK' },
+    { code: 'CDG', name: 'Charles de Gaulle Airport', city: 'Paris', country: 'France' },
+    { code: 'FRA', name: 'Frankfurt Airport', city: 'Frankfurt', country: 'Germany' },
+    { code: 'AMS', name: 'Amsterdam Airport Schiphol', city: 'Amsterdam', country: 'Netherlands' },
+    { code: 'IST', name: 'Istanbul Airport', city: 'Istanbul', country: 'Turkey' },
+    { code: 'SAW', name: 'Sabiha Gokcen International Airport', city: 'Istanbul', country: 'Turkey' },
+    { code: 'FCO', name: 'Leonardo da Vinci Airport', city: 'Rome', country: 'Italy' },
+    { code: 'BCN', name: 'Barcelona-El Prat Airport', city: 'Barcelona', country: 'Spain' },
+    { code: 'MAD', name: 'Adolfo Suárez Madrid-Barajas Airport', city: 'Madrid', country: 'Spain' },
+    
+    // Asia
+    { code: 'BKK', name: 'Suvarnabhumi Airport', city: 'Bangkok', country: 'Thailand' },
+    { code: 'SIN', name: 'Singapore Changi Airport', city: 'Singapore', country: 'Singapore' },
+    { code: 'KUL', name: 'Kuala Lumpur International Airport', city: 'Kuala Lumpur', country: 'Malaysia' },
+    { code: 'HKG', name: 'Hong Kong International Airport', city: 'Hong Kong', country: 'Hong Kong' },
+    { code: 'DEL', name: 'Indira Gandhi International Airport', city: 'Delhi', country: 'India' },
+    { code: 'BOM', name: 'Chhatrapati Shivaji Maharaj International Airport', city: 'Mumbai', country: 'India' },
+    { code: 'CCU', name: 'Netaji Subhas Chandra Bose International Airport', city: 'Kolkata', country: 'India' },
+    { code: 'BLR', name: 'Kempegowda International Airport', city: 'Bangalore', country: 'India' },
+    { code: 'MAA', name: 'Chennai International Airport', city: 'Chennai', country: 'India' },
+    { code: 'HYD', name: 'Rajiv Gandhi International Airport', city: 'Hyderabad', country: 'India' },
+    
+    // North America
+    { code: 'JFK', name: 'John F. Kennedy International Airport', city: 'New York', country: 'USA' },
+    { code: 'LAX', name: 'Los Angeles International Airport', city: 'Los Angeles', country: 'USA' },
+    { code: 'ORD', name: 'O\'Hare International Airport', city: 'Chicago', country: 'USA' },
+    { code: 'DFW', name: 'Dallas/Fort Worth International Airport', city: 'Dallas', country: 'USA' },
+    { code: 'YYZ', name: 'Toronto Pearson International Airport', city: 'Toronto', country: 'Canada' },
+    
+    // Australia
+    { code: 'SYD', name: 'Sydney Airport', city: 'Sydney', country: 'Australia' },
+    { code: 'MEL', name: 'Melbourne Airport', city: 'Melbourne', country: 'Australia' },
 ];
 
-const HeroBooking = () => {
+const HeroBooking = ({ onFlightSearch }) => {
     const [activeTab, setActiveTab] = useState('flights');
     const [flightType, setFlightType] = useState('roundTrip'); // roundTrip, oneWay, multiCity
     const [showPassengersDropdown, setShowPassengersDropdown] = useState(false);
@@ -130,7 +186,46 @@ const HeroBooking = () => {
     };
 
     const handleSearch = () => {
-        console.log('Search:', activeTab, formData);
+        if (activeTab === 'flights' && onFlightSearch) {
+            // Extract airport codes from "City - CODE" format
+            const extractCode = (locationString) => {
+                if (!locationString) return '';
+                const match = locationString.match(/- ([A-Z]{3})$/);
+                return match ? match[1] : '';
+            };
+
+            // Format date to DD-MM-YYYY
+            const formatDate = (date) => {
+                if (!date) return '';
+                const d = new Date(date);
+                const day = String(d.getDate()).padStart(2, '0');
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const year = d.getFullYear();
+                return `${day}-${month}-${year}`;
+            };
+
+            // Prepare search params for the API
+            const searchParams = {
+                from: extractCode(formData.from),
+                to: extractCode(formData.to),
+                departureDate: formatDate(formData.departureDate),
+                adults: formData.adults,
+                children: formData.children,
+                infants: formData.infants,
+                class: formData.class
+            };
+
+            // Validate required fields
+            if (!searchParams.from || !searchParams.to || !searchParams.departureDate) {
+                alert('Please fill in all required fields: From, To, and Departure Date');
+                return;
+            }
+
+            // Call the parent component's handler
+            onFlightSearch(searchParams);
+        } else {
+            console.log('Search:', activeTab, formData);
+        }
     };
 
     return (
@@ -704,6 +799,7 @@ const HeroBooking = () => {
                                                 type="date"
                                                 value={formData.checkIn}
                                                 onChange={(e) => handleInputChange('checkIn', e.target.value)}
+                                                min={new Date().toISOString().split('T')[0]}
                                             />
                                         </div>
 
@@ -713,6 +809,7 @@ const HeroBooking = () => {
                                                 type="date"
                                                 value={formData.checkOut}
                                                 onChange={(e) => handleInputChange('checkOut', e.target.value)}
+                                                min={formData.checkIn || new Date().toISOString().split('T')[0]}
                                             />
                                         </div>
 
@@ -783,6 +880,7 @@ const HeroBooking = () => {
                                                 value={formData.departureDate}
                                                 onChange={(e) => handleInputChange('departureDate', e.target.value)}
                                                 className="icon-input date-input"
+                                                min={new Date().toISOString().split('T')[0]}
                                             />
                                         </div>
 

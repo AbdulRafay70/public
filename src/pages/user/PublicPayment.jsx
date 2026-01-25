@@ -44,13 +44,13 @@ const PublicPayment = () => {
                 }
 
                 // Fetch user/agency details
-                const response = await axios.get(`https://b2bapi.saer.pk/api/users/${userId}/`, {
+                const response = await axios.get(`http://127.0.0.1:8000/api/users/${userId}/`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
 
                 // Check if user has agency with credit limit
                 if (response.data.agency_id) {
-                    const agencyResponse = await axios.get(`https://b2bapi.saer.pk/api/agencies/${response.data.agency_id}/`, {
+                    const agencyResponse = await axios.get(`http://127.0.0.1:8000/api/agencies/${response.data.agency_id}/`, {
                         headers: { Authorization: `Bearer ${token}` }
                     });
 
@@ -76,7 +76,7 @@ const PublicPayment = () => {
         try {
             // Update booking status to Confirmed using the confirm endpoint
             const response = await axios.post(
-                `https://b2bapi.saer.pk/api/public/booking-details/${bookingData.id}/confirm/`,
+                `http://127.0.0.1:8000/api/public/booking-details/${bookingData.id}/confirm/`,
                 { payment_method: paymentMethod }
             );
 
