@@ -15,12 +15,12 @@ const PartnerSignupModal = ({ isOpen, onClose }) => {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        
+
         // Auto-format CNIC with dashes (XXXXX-XXXXXXX-X)
         if (name === "cnic") {
             // Remove all non-digit characters
             const digits = value.replace(/\D/g, '');
-            
+
             // Format with dashes
             let formatted = '';
             if (digits.length > 0) {
@@ -32,7 +32,7 @@ const PartnerSignupModal = ({ isOpen, onClose }) => {
                     formatted += '-' + digits.substring(12, 13);
                 }
             }
-            
+
             setFormData({ ...formData, [name]: formatted });
         } else {
             setFormData({ ...formData, [name]: value });
@@ -99,10 +99,10 @@ const PartnerSignupModal = ({ isOpen, onClose }) => {
 
         } catch (error) {
             console.error("Error submitting organization signup:", error);
-            const errorMessage = error.response?.data?.message || 
-                               error.response?.data?.error || 
-                               error.response?.data?.detail ||
-                               "Failed to submit application. Please try again.";
+            const errorMessage = error.response?.data?.message ||
+                error.response?.data?.error ||
+                error.response?.data?.detail ||
+                "Failed to submit application. Please try again.";
             setError(errorMessage);
         } finally {
             setSubmitting(false);

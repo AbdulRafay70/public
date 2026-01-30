@@ -1,8 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Button, Spinner, Alert, Form, Badge, Accordion, Table } from 'react-bootstrap';
-import { Plane, Clock, ArrowRight, Calendar, Users, AlertCircle, CheckCircle, Briefcase, Coffee, CreditCard, XCircle, Info, MapPin, ArrowLeft } from 'lucide-react';
+import { Plane, Clock, ArrowRight, Calendar, Users, AlertCircle, CheckCircle, Briefcase, Coffee, CreditCard, XCircle, Info, MapPin, ArrowLeft, Layers } from 'lucide-react';
+import { toast } from 'react-toastify';
 import axios from 'axios';
+import BookingModal from './BookingModal';
 import './FlightResults.css';
+
+// Long timeout for slow flight search/branded fare requests
+const AXIOS_LONG_TIMEOUT = 120000;
 
 // Airport/City names mapping
 const AIRPORT_CITIES = {
@@ -12,7 +17,7 @@ const AIRPORT_CITIES = {
   'BHV': 'Bahawalpur, Pakistan', 'JED': 'Jeddah, Saudi Arabia', 'RUH': 'Riyadh, Saudi Arabia',
   'MED': 'Madinah, Saudi Arabia', 'DMM': 'Dammam, Saudi Arabia', 'DXB': 'Dubai, UAE',
   'AUH': 'Abu Dhabi, UAE', 'SHJ': 'Sharjah, UAE', 'KWI': 'Kuwait City, Kuwait',
-  'DOH': 'Doha, Qatar', 'MCT': 'Muscat, Oman', 'BAH': 'Manama, Bahrain',
+  'DOH': 'Doha, Qatar', 'MCT': 'Muscat, Oman', 'BAH': 'Manama, Bahrain', 
   'LHR': 'London, UK', 'MAN': 'Manchester, UK', 'BHX': 'Birmingham, UK',
   'CDG': 'Paris, France', 'FRA': 'Frankfurt, Germany', 'AMS': 'Amsterdam, Netherlands',
   'IST': 'Istanbul, Turkey', 'FCO': 'Rome, Italy', 'MAD': 'Madrid, Spain',
@@ -75,6 +80,47 @@ const FlightResults = ({ searchParams, onBack, onFlightSelect }) => {
   const [error, setError] = useState(null);
   const [totalCount, setTotalCount] = useState(0);
   
+  // Booking modal states
+  const [loadingBrandedFares, setLoadingBrandedFares] = useState({});
+
+  const fetchBrandedFares = async (flight, flightIndex) => {
+    setLoadingBrandedFares(prev => ({ ...prev, [flightIndex]: true }));
+    
+    try {
+      const response = await fetch('/api/flights/branded-fares/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          flightData: flight
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log('🎫 Branded fares response:', data);
+        
+        // Update the flight with brands data
+        setFlights(prevFlights => 
+          prevFlights.map((f, idx) => 
+            idx === flightIndex 
+              ? { ...f, brands: data.brands || [] }
+              : f
+          )
+        );
+      } else {
+        console.error('❌ Failed to fetch branded fares:', response.status);
+        toast.error('Failed to load fare options');
+      }
+    } catch (error) {
+      console.error('❌ Error fetching branded fares:', error);
+      toast.error('Error loading fare options');
+    } finally {
+      setLoadingBrandedFares(prev => ({ ...prev, [flightIndex]: false }));
+    }
+  };
+  
   // Filter states
   const [filters, setFilters] = useState({
     priceRange: [0, 500000],
@@ -133,7 +179,7 @@ const FlightResults = ({ searchParams, onBack, onFlightSelect }) => {
         },
         {
           headers: headers,
-          timeout: 45000  // 45 seconds timeout
+          timeout: AXIOS_LONG_TIMEOUT
         }
       );
 
@@ -253,14 +299,47 @@ const FlightResults = ({ searchParams, onBack, onFlightSelect }) => {
   };
 
   const handleBookFlight = (flight) => {
-    // Store selected flight for booking
-    localStorage.setItem('selectedFlight', JSON.stringify(flight));
-    console.log('Selected flight:', flight);
+    // For branded fare flights, use the first brand's data
+    let flightToBook = { ...flight };
     
-    // Navigate to booking page
-    if (onFlightSelect) {
-      onFlightSelect(flight);
+    if (flight.brands && flight.brands.length > 0) {
+      const firstBrand = flight.brands[0];
+      console.log('🎫 Using branded fare:', firstBrand.brandName, 'brandId:', firstBrand.brandId);
+      
+      // Use brand's fare and supplierSpecific
+      flightToBook = {
+        ...flight,
+        brandId: firstBrand.brandId,
+        fare: {
+          baseFare: firstBrand.baseFare,
+          tax: firstBrand.tax,
+          total: firstBrand.total,
+          currency: firstBrand.currency
+        },
+        supplierSpecific: firstBrand.supplierSpecific,
+        selectedBrandName: firstBrand.brandName
+      };
+    } else {
+      // For non-branded flights, ensure brandId defaults to 1
+      flightToBook.brandId = 1;
     }
+    
+    console.log('📋 Flight data for booking:', {
+      hasSupplierSpecific: !!flightToBook.supplierSpecific,
+      supplierCode: flightToBook.supplierCode,
+      brandId: flightToBook.brandId,
+      fare: flightToBook.fare
+    });
+    
+    setSelectedFlight(flightToBook);
+    setShowBookingModal(true);
+  };
+
+  const handleBookingSuccess = (bookingData) => {
+    setBookingSuccess(bookingData);
+    setShowBookingModal(false);
+    // You can show a success message or redirect
+    console.log('Booking successful:', bookingData);
   };
 
   const getCabinCode = (className) => {
@@ -869,6 +948,29 @@ const FlightResults = ({ searchParams, onBack, onFlightSelect }) => {
                             View Fare Rules
                           </Button>
                         )}
+
+                        {/* Load Branded Fares Button */}
+                        {flight.brandedFareSupported && !flight.brands && (
+                          <Button 
+                            variant="outline-info" 
+                            size="sm" 
+                            className="w-100 mb-2"
+                            onClick={() => fetchBrandedFares(flight, index)}
+                            disabled={loadingBrandedFares[index]}
+                          >
+                            {loadingBrandedFares[index] ? (
+                              <>
+                                <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                                Loading...
+                              </>
+                            ) : (
+                              <>
+                                <Layers size={14} className="me-1" />
+                                Compare Fare Options
+                              </>
+                            )}
+                          </Button>
+                        )}
                         
                         <Button 
                           variant="primary" 
@@ -889,6 +991,34 @@ const FlightResults = ({ searchParams, onBack, onFlightSelect }) => {
           </Row>
         </Container>
       </Container>
+
+      {/* Booking Modal */}
+      <BookingModal
+        show={showBookingModal}
+        onHide={() => setShowBookingModal(false)}
+        flight={selectedFlight}
+        onBookingSuccess={handleBookingSuccess}
+      />
+
+      {/* Success Alert */}
+      {bookingSuccess && (
+        <Alert 
+          variant="success" 
+          dismissible 
+          onClose={() => setBookingSuccess(null)}
+          style={{
+            position: 'fixed',
+            top: '20px',
+            right: '20px',
+            zIndex: 9999,
+            minWidth: '300px'
+          }}
+        >
+          <Alert.Heading>Booking Successful!</Alert.Heading>
+          <p>PNR: <strong>{bookingSuccess.response?.content?.bookFlightResult?.pnr}</strong></p>
+          <p>Booking Ref: {bookingSuccess.response?.content?.bookFlightResult?.bookingRefId}</p>
+        </Alert>
+      )}
     </div>
   );
 };
